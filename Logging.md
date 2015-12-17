@@ -17,8 +17,8 @@ Both groups support logging on various levels (DEBUG, <default> INFO, WARNING an
 F# API provides following logging methods:
 
 - `log (level : LogLevel) (mailbox : Actor<'Message>) (msg : string) : unit` and `logf (level : LogLevel) (mailbox : Actor<'Message>) (format:StringFormat<'T, 'Result>) : 'T` - both functions takes an Akka.Event.LogLevel enum parameter to specify log level explicitly.
-`logDebug`, `logDebugf` - message will be logged at Debug level.
-`logInfo`, `logInfof` - message will be logged at Info level.
-`logWarning`, `logWarningf` - message will be logged at Warning level.
-`logError`, `logError` - message will be logged at Error level.
-`logException (mailbox: Actor<'a>) (e : exn) : unit` - this function logs a message from provided System.Exception object at the Error level.
+- `logDebug`, `logDebugf` - message will be logged at Debug level.
+- `logInfo`, `logInfof` - message will be logged at Info level.
+- `logWarning`, `logWarningf` - message will be logged at Warning level.
+- `logError`, `logError` - message will be logged at Error level.
+- `logException (mailbox: Actor<'a>) (e : exn) : unit` - this function logs a message from provided System.Exception object at the Error level.
