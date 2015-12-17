@@ -24,6 +24,8 @@ let ref = spawn system null <| fun ctx ->
     loop ()
 ```
 
+See more examples [here](https://github.com/Horusiath/Akkling/blob/master/examples/lifecycle.fsx).
+
 ### Monitoring actors
 
 Actors may be used to monitor lifetime of other actors. This is done by monitor/demonitor functions:
