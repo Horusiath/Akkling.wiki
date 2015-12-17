@@ -11,3 +11,19 @@ Additionally effects can be heavily used by plugin libraries, such as Akkling.Pe
 - `Persist`, `PersistAll` - those effects take an event or sequence of events and orders them to be stored inside event journal.
 - `PersistAsync`, `PersistAllAsync` work similar to their synchronous cousins, however they can optimize event persisting mechanism by additional batching at cost of periodical actor's state inconsistency.
 - `Defer` will schedule another actor's loop hoop, once batch of asynchronously persisted messages will be stored.
+
+Example:
+
+```fsharp
+let helloRef = spawn system "hello-actor" <| fun m ->
+    let rec loop () = actor {
+        let! msg = m.Receive ()
+        match msg with
+        | "stop" -> return Stop
+        | "unhandle" -> return Unhandled
+        | x -> 
+            printfn "%s" x
+            return! loop ()
+    }
+    loop ()
+```
