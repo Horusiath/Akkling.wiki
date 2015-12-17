@@ -3,15 +3,15 @@ Akkling supports two groups of logging functions - one that operates directly on
 Both groups support logging on various levels (DEBUG, <default> INFO, WARNING and ERROR). Actor system's logging level may be managed through configuration, i.e.:
 
 ```hocon
-    akka {
-        actor {
-            # collection of loggers used inside actor system, specified by fully-qualified type name
-            loggers = [ "Akka.Event.DefaultLogger, Akka" ]
+akka {
+    actor {
+        # collection of loggers used inside actor system, specified by fully-qualified type name
+        loggers = [ "Akka.Event.DefaultLogger, Akka" ]
 
-            # Options: OFF, ERROR, WARNING, INFO, DEBUG
-            logLevel = "DEBUG"
-        }
+        # Options: OFF, ERROR, WARNING, INFO, DEBUG
+        logLevel = "DEBUG"
     }
+}
 ```
 
 F# API provides following logging methods:
