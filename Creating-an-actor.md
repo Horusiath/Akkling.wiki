@@ -81,25 +81,3 @@ let printer =
     spawnRemote "akka.tcp://server@localhost:4500" client "remote-actor" 
         <@ actorOf2 (fun ctx msg -> printfn "%A received: %s" ctx.Self msg) @>
 ```
-
-### Monitoring actors
-
-Actors may be used to monitor lifetime of other actors. This is done by monitor/demonitor functions:
-
-- `monitor (watcher : #ICanWatch) (subject : IActorRef) : IActorRef` - starts monitoring a referred actor.
-- `demonitor (watcher : #ICanWatch) (subject : IActorRef) : IActorRef` - stops monitoring of the previously monitored actor.
-Monitored actors will automatically send a Terminated message to their watchers when they die.
-
-In this case, when actor will die permanently, it will send `Terminated` message to all of it's watchers. Example:
-
-```fsharp
-let watcher = spawn client null <| fun context ->    
-    monitor context actorRef |> ignore
-    let rec loop() = actor {
-        let! msg = context.Receive()
-        match msg with 
-        | Terminated(ref, existenceConfirmed, addressTerminated) -> return! loop()
-        | _ -> return Unhandled        
-    }
-    loop ()
-```
