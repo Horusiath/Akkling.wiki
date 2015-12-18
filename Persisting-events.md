@@ -1,14 +1,14 @@
-In order to persist actor's state, Akkling.Persistence utilizes command/event pattern, well known eventsourcing primitives. You can read more about them in Akka.Persistence documentation. Major difference here is that in Akkling there is no distinction between recovery handlers, command handlers and persist callbacks. All of them are handled by a single actor behavior loop (see [example](https://github.com/Horusiath/Akkling/blob/master/examples/persistence.fsx)).
+In order to persist actor's state, Akkling.Persistence utilizes command/event pattern, a well known eventsourcing primitives. You can read more about them in Akka.Persistence documentation. Major difference here is that in Akkling there is no distinction between recovery handlers, command handlers and persist callbacks. All of them are handled by a single actor behavior loop (see [example](https://github.com/Horusiath/Akkling/blob/master/examples/persistence.fsx)).
 
-In order to persist an event, you can utilize dedicated persistent events:
+In order to persist an event, you can utilize dedicated persistent effects:
 
 - `Persist`, `PersistAll` - those effects take an event or sequence of events and order them to be stored inside event journal.
 - `PersistAsync`, `PersistAllAsync` work similar to their synchronous cousins, however they can optimize event persisting mechanism by additional batching at cost of periodical actor's state inconsistency.
-- `Defer` will schedule another actor's loop hoop, once batch of asynchronously persisted messages will be stored.
+- `Defer` will schedule an additional actor's loop cycle, once batch of asynchronously persisted messages will be stored.
 
 ### Handling actor phases
 
-Sometimes however you might need to distinct, in which phase an actor is receiving an event i.e. you should use any logic other than updating state, once it's in recovery phase. For that you may use combination of eventsourced context properties and active patterns:
+Sometimes you might need to distinct, in which phase an actor is receiving an event i.e. you shouldn't use any logic other than updating state, once it's in recovery phase. For that you may use combination of eventsourced context properties and active patterns:
 
 ```fsharp
 let! msg = ctx.Receive()
