@@ -58,7 +58,7 @@ Example:
 ```fsharp
 let! msg = ctx.Receive()
 match msg with
-| LifecycleEvent e ->
+| PersistentLifecycleEvent e ->
     match e with
     | ReplayFailed -> 
         // actor failed to recover
