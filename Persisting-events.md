@@ -45,3 +45,24 @@ spawnPersist system "pid" <| fun ctx ->
         }
     loop initialState
 ```
+
+### Other persistent lifecycle events
+
+In order to determine, once recovery cycle has finished or failed, you may use dedicated event hooks:
+
+- `ReplaySucceed` triggers, once recovery phase has ended successfully. It's a good place i.e. to change actor's state machine from recovery handlers to command/event handlers at this point.
+- `ReplayFailed` triggers, when an exception occurred during recovery phase. This will always result in stopping an actor.  You may want to use it i.e. to send negative acknowledgement (NAck) to actors, that sent any messages to failing actor.
+
+Example:
+
+```fsharp
+let! msg = ctx.Receive()
+match msg with
+| LifecycleEvent e ->
+    match e with
+    | ReplayFailed -> 
+        // actor failed to recover
+    | ReplaySucceed -> 
+        // actor recovered successfully
+| _ -> ...
+```
