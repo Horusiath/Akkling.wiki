@@ -6,12 +6,6 @@ One of the major differences between Akkling and core Akka.FSharp APIs is concep
 
 Effects can be combined using `@` operator. In such case they will be applied in order, they were defined.
 
-Additionally effects can be heavily used by plugin libraries, such as Akkling.Persistence, which defines some additional effects:
-
-- `Persist`, `PersistAll` - those effects take an event or sequence of events and orders them to be stored inside event journal.
-- `PersistAsync`, `PersistAllAsync` work similar to their synchronous cousins, however they can optimize event persisting mechanism by additional batching at cost of periodical actor's state inconsistency.
-- `Defer` will schedule another actor's loop hoop, once batch of asynchronously persisted messages will be stored.
-
 Example:
 
 ```fsharp
