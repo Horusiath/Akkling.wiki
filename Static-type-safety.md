@@ -9,6 +9,8 @@ In addition you may communicate with actors using following operators (all of th
 - `(<?) (tell : #ICanTell<'Message>) (msg : 'Message) : Async<'Response>` - ask operator, sends a message to target actor through it's actor ref and returns F# `Async`, which completes, once recipient will send back a response. Response timeout may be configured through HOCON using `akka.actor.ask-timeout` setting (**WARNING: timeout is infinite by default**).
 - `(|!>) (computation : Async<'Message>) (recipient : ICanTell<'Message>)` - pipeTo operator, asynchronously waits for an `Async` operation to complete and sends it's result as a message to target actor, using it's actor ref. This operator comes in two versions: left-side `<!|` and right-side `|!>`.
 
+Sometimes it's not easy to describe correct actor ref message types to be handled, as you may need to combine your own type hierarchy with Akka system messages. This would result in actor ref always handling `Object` as the only common "denominator" between these two. For this you may decide to use `retype` function which is able to convert `IActorRef<'A>` &rArr; `IActorRef<'B>`, when it's necessary. This may also be used to narrow/widen message types available to be send through actor ref for any reason necessary.
+
 ### Actor selections
 
 Sometimes you don't have an actor ref, which you could use to send message to an actor, however you can provide logical path to target actor. In this case you can use following function:
