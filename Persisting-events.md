@@ -1,0 +1,47 @@
+In order to persist actor's state, Akkling.Persistence utilizes command/event pattern, well known eventsourcing primitives. You can read more about them in Akka.Persistence documentation. Major difference here is that in Akkling there is no distinction between recovery handlers, command handlers and persist callbacks. All of them are handled by a single actor behavior loop (see [example](https://github.com/Horusiath/Akkling/blob/master/examples/persistence.fsx)).
+
+In order to persist an event, you can utilize dedicated persistent events:
+
+- `Persist`, `PersistAll` - those effects take an event or sequence of events and order them to be stored inside event journal.
+- `PersistAsync`, `PersistAllAsync` work similar to their synchronous cousins, however they can optimize event persisting mechanism by additional batching at cost of periodical actor's state inconsistency.
+- `Defer` will schedule another actor's loop hoop, once batch of asynchronously persisted messages will be stored.
+
+### Handling actor phases
+
+Sometimes however you might need to distinct, in which phase an actor is receiving an event i.e. you should use any logic other than updating state, once it's in recovery phase. For that you may use combination of eventsourced context properties and active patterns:
+
+```fsharp
+let! msg = ctx.Receive()
+match msg with
+| event when ctx.IsRecovering () -> 
+    // actor is in recovery phase
+| Persisted ctx event -> 
+    // actor has persisted an event
+| Deffered ctx event ->
+    // actor has persisted events batch and invoked deffered phase
+| _ -> ...
+```
+
+### Snapshots
+
+When event stream becomes longer, it may take some time to recover from all of them. For that reason, you can use optimization technique called snapshotting. Once snapshot will be stored (this is async operation), when recovering in the future, actor may first try to recover from the latest snapshot available and then replay events, that occurred only from this point in time forward.
+
+In order to save a snapshot you can use simply send `SaveSnapshot` message directly to the snapshot store:
+
+```fsharp
+ctx.SnapshotStore <! SaveSnapshot(SnapshotMetadata(ctx.Pid, ctx.LastSequenceNr()), state)
+```
+
+If you want to use snapshots during a recovery phase you may use following pattern:
+
+```fsharp
+spawnPersist system "pid" <| fun ctx -> 
+    let rec loop state = 
+        actor { 
+            let! msg = ctx.Receive()
+            match msg with
+            | SnapshotOffer(Some(snapshot)) -> return! loop snapshot
+            | _ -> ...
+        }
+    loop initialState
+```
