@@ -9,5 +9,5 @@
   - [Logging](https://github.com/Horusiath/Akkling/wiki/Logging)
   - [Socket I/O](https://github.com/Horusiath/Akkling/wiki/Akkling.IO)
 2. **Persistence**
-  - Persistent actors
+  - [Persistent actors](https://github.com/Horusiath/Akkling/wiki/Persistent-actors)
   - Persisting events
