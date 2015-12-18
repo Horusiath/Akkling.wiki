@@ -1,1 +1,1 @@
-TODO
+In order to work with Akka.NET I/O extensions with more F#-idiomatic way, you may use Akkling.IO module. It offers set of messages and active patterns useful, when communication with I/O sockets from within an actor. See [example](https://github.com/Horusiath/Akkling/blob/master/examples/io.fsx).
