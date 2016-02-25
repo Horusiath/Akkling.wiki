@@ -11,3 +11,6 @@
 2. **Persistence**
   - [Persistent actors](https://github.com/Horusiath/Akkling/wiki/Persistent-actors)
   - [Persisting events](https://github.com/Horusiath/Akkling/wiki/Persisting-events)
+3. **Cluster sharding**
+  - [Self managing actors](https://github.com/Horusiath/Akkling/wiki/Self-managing-actors)
+  - [Passivation](https://github.com/Horusiath/Akkling/wiki/Passivation)
