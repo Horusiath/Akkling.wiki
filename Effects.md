@@ -3,6 +3,7 @@ One of the major differences between Akkling and core Akka.FSharp APIs is concep
 - `Unhandled` will cause message received in current recursive iteration to be marked as unhandled. By default unhandled messages will be send to dead letters event stream.
 - `Stop` will cause current actor to immediately stop. It will send `Terminated` message to all monitoring actors. All messages waiting in actor mailbox or stash will be lost.
 - `Ignore` it's an equivalent of empty action.
+- `Become` triggers actor's behavior to change.
 
 Effects can be combined using `@` operator. In such case they will be applied in order, they were defined.
 
