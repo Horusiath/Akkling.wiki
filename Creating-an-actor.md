@@ -5,79 +5,58 @@ Each actor returning point should point to either recursive loop call or return 
 Example:
 
 ```fsharp
-let helloRef = spawn system "hello-actor" <| fun m ->
+let helloRef = spawn system "hello-actor" <| props(fun context ->
     let rec loop () = actor {
-        let! msg = m.Receive ()
+        let! msg = context.Receive ()
         match msg with
-        | "stop" -> return Stop // effect
-        | "unhandle" -> return Unhandled // effect
+        | "stop" -> return Stop // effect - stops current actor
+        | "unhandle" -> return Unhandled // effect - marks message as unhandled
         | x -> 
             printfn "%s" x
             return! loop ()
     }
-    loop ()
+    loop ())
 ```
 
 Since construct used in an example above is quite popular, you may also use following shorthand functions to define message handler's behavior:
 
-- `actorOf (fn : 'Message -> unit) (context: Actor<'Message>) : Behavior<'Message>` - uses a function, which takes a message as the only parameter. Context parameter is injected by spawning functions.
-- `actorOf2 (fn : Actor<'Message> -> 'Message -> unit) (mailbox : Actor<'Message>) : Behavior<'Message>` - uses a function, which takes both the message and an actor's context as the parameters. Context itself is injected by spawning functions.
+- `actorOf (fn : 'Message -> #Effect<'Message>) (mailbox : Actor<'Message>) : Effect<'Message>` - uses a function, which takes a message as the only parameter. Context parameter is injected by spawning functions.
+- `actorOf2 (fn : Actor<'Message> -> 'Message -> #Effect<'Message>) (mailbox : Actor<'Message>) : Effect<'Message>` - uses a function, which takes both the message and an actor's context as the parameters. Context itself is injected by a spawning functions.
 
 Example usage:
 
 ```fsharp
-let handleMessage (context: Actor<'a>) msg =
-    match msg with
-    | Some x -> printf "%A" x
-    | None -> ()
+let rec handleMessage state (context: Actor<'a>) = function
+    | "print" -> printf "%A" state |> ignored    // returned effect - stay the same
+    |  x -> become (handleMessage (x::state))    // returned effect - update the actor's state
 
-let aref = spawn system "my-actor" (actorOf2 handleMessage)
+let aref = spawn system "my-actor" (actorOf2 (handleMessage [])) // init actor state with empty list
 ```
 
 ### Behaviors
 
 Since some of the functional behaviors are quite popular, you can find them inside `Akkling.Behaviors` module. Currently their list consist of:
 
-- `ignore (context:Actor<'Message>) : Behavior<'Message>` - an empty behavior, which will automatically ignore all incoming messages.
-- `echo (context: Actor<'Message>) : Behavior<'Message>` - it will resend message back to it's sender.
+- `ignore (context:Actor<'Message>) : Effect<'Message>` - an empty behavior, which will automatically ignore all incoming messages.
+- `echo (context: Actor<'Message>) : Effect<'Message>` - it will resend message back to it's sender.
+- `printf (fmt: Printf.TextWriterFormat<'Message->unit>) (context: Actor<'Message>) : Effect<'Message>` - takes format string and print's each incoming message using that format.
 
 Example:
 
 ```fsharp
-let blackhole = spawn system null Behaviors.ignore
-let echoRef = spawn system null Behaviors.echo
+let blackhole = spawnAnonymous system Behaviors.ignore
+let echoRef = spawnAnonymous system Behaviors.echo
 ```
+
+### Props
+
+`Props<'Message>` is a typed descriptor containing all information necessary to create particular actor type. There are many different props methods, depending on additional features of actors (like support for eventsourcing). By default `props` and `propse` are two functions used to produce props from actor functions. Difference between them is that `props` takes simple actor behavior function, while `propse` takes a quotation which can be serialized and compiled on the other side.
 
 ### Spawning actors
 
 Paragraph above already has shown, how actors may be created with help of the spawning function. There are several spawning function, which may be used to instantiate actors:
 
-- `spawn (actorFactory : IActorRefFactory) (name : string) (f : Actor<'Message> -> Behavior<'Message>) : IActorRef<'Message>` - spawns an actor using specified actor computation expression. This actor can only be used locally.
-- `spawnOpt (options : SpawnOption list) (actorFactory : IActorRefFactory) (name : string) (f : Actor<'Message> -> Behavior<'Message>) : IActorRef<'Message>` - spawns an actor using specified actor computation expression, with custom spawn option settings. This actor can only be used locally.
-- `spawne (options : SpawnOption list) (actorFactory : IActorRefFactory) (name : string) (expr : Expr<Actor<'Message> -> Behavior<'Message>>) : IActorRef<'Message>` - spawns an actor using specified actor computation expression, using an F# quotations. This actor code can be deployed remotely, however it requires, that both of the nodes must know all definitions that are not part of the quotations.
-- `spawnObj (actorFactory : IActorRefFactory) (name : string) (f : Quotations.Expr<unit -> #ActorBase>) : IActorRef<'Message>` - spawns an actor using specified actor quotation. It can be used for actors defined in OO style.
-- `spawnObjOpt (actorFactory : IActorRefFactory) (name : string) (f : Quotations.Expr<unit -> #ActorBase>) (options : SpawnOption list) : IActorRef<'Message>` - spawns an actor using specified actor quotation, with custom spawn option settings. It can be used for actors defined in OO style.
+- `spawn (actorFactory : IActorRefFactory) (name : string) (p: Props<'Message>) : IActorRef<'Message>` - spawns an actor using specified actor computation expression.
+- `spawnAnonymous (actorFactory : IActorRefFactory) (p: Props<'Message>) : IActorRef<'Message>` - spawns an actor without need of providing actor's name.
 
 All of these functions may be used with either actor system or actor context. In the first case spawned actor will be placed under */user* root guardian of the current actor system hierarchy. In second option spawned actor will become child of the actor used as [actorFactory] parameter of the spawning function.
-
-### Spawn options
-
-To be able to specifiy more precise actor creation behavior, you may use `spawnOpt`, `spawnOptObj` and `spawne` methods, both taking a list of `SpawnOption` values. Each specific option should be present only once in the collection. When a conflict occurs (more than one option of specified type has been found), the latest value found inside the list will be chosen.
-
-- `SpawnOption.Deploy(Akka.Actor.Deploy)` - defines deployment strategy for created actors (see: Deploy). This option may be used along with spawne function to enable remote actors deployment.
-- `SpawnOption.Router(Akka.Routing.RouterConfig)` - defines an actor to behave as a router and describes it's routing specifics (see: [Akka routing](http://getakka.net/docs/working-with-actors/Routers)).
-- `SpawnOption.SupervisiorStrategy(Akka.Actor.SupervisiorStrategy)` - defines a supervisor strategy of the current actor. It will affect it's children (see: [Akka supervision](http://getakka.net/docs/concepts/supervision)).
-- `SpawnOption.Dispatcher(string)` - defines a type of the dispatcher used for resources management for the created actors. (See: [Akka dispatchers](http://getakka.net/docs/working-with-actors/Dispatchers))
-- `SpawnOption.Mailbox(string)` - defines a type of the mailbox used for the created actors. (See: [Akka mailboxes](http://getakka.net/docs/working-with-actors/Mailbox))
-
-Example (deploy actor remotely):
-
-```fsharp
-let spawnRemote addr sys name actor = 
-    let options = [SpawnOption.Deploy(Deploy(RemoteScope(Address.Parse addr)))]
-    spawne options sys name actor
-
-let printer = 
-    spawnRemote "akka.tcp://server@localhost:4500" client "remote-actor" 
-        <@ actorOf2 (fun ctx msg -> printfn "%A received: %s" ctx.Self msg) @>
-```
