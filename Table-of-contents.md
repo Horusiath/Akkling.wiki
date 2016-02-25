@@ -18,3 +18,4 @@
 ### Cluster sharding
 
   - [Creating self-managing actors](https://github.com/Horusiath/Akkling/wiki/Self-managing-actors)
+  - [Passivation](https://github.com/Horusiath/Akkling/wiki/Passivation)
