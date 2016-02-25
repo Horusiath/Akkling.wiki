@@ -22,3 +22,10 @@ let helloRef = spawn system "hello-actor" <| fun m ->
     }
     loop ()
 ```
+
+### Composing actor behaviors 
+
+Akkling provides some additional operators allowing to compose different message receivers:
+
+- `<|>` executes right side always when left side was unhandled.
+- `<&>` executes right side only when left side was handled.
