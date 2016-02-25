@@ -14,3 +14,7 @@
 
   - [Persistent actors](https://github.com/Horusiath/Akkling/wiki/Persistent-actors)
   - [Persisting events](https://github.com/Horusiath/Akkling/wiki/Persisting-events)
+
+### Cluster sharding
+
+  - [Creating self-managing actors](https://github.com/Horusiath/Akkling/wiki/Self-managing-actors)
