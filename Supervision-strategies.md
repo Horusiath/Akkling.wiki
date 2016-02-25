@@ -11,17 +11,17 @@ Example:
 
 ```fsharp
 let aref = 
-    spawnOpt system "my-actor" (actorOf myFunc) 
-        [ SpawnOption.SupervisorStrategy (Strategy.OneForOne (fun error -> 
+    spawnOpt system "my-actor" { props (actorOf myFunc) with
+        SupervisorStrategy = Strategy.OneForOne (fun error -> 
             match error with
             | :? ArithmeticException -> Directive.Escalate
-            | _ -> SupervisorStrategy.DefaultDecider error )) ]
+            | _ -> SupervisorStrategy.DefaultDecider error ) }
 
 let remoteRef = 
-    spawne system "remote-actor" <@ actorOf myFunc @>
-        [ SpawnOption.SupervisorStrategy (Strategy.OneForOne <@ fun error -> 
+    spawne system "remote-actor" { propse <@ actorOf myFunc @> with
+        SupervisorStrategy = (Strategy.OneForOne <@ fun error -> 
             match error with
             | :? ArithmeticException -> Directive.Escalate
-            | _ -> SupervisorStrategy.DefaultDecider error ) @>
-          SpawnOption.Deploy (Deploy (RemoteScope remoteNodeAddr)) ]
+            | _ -> SupervisorStrategy.DefaultDecider error ) @>);
+        Deploy = Deploy (RemoteScope remoteNodeAddr) }
 ```
