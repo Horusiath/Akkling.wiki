@@ -13,4 +13,4 @@ F# also gives you it's own actor system Configuration module with support of fol
 - `parse(hoconString : string) : Config` - parses a provided Akka configuration string.
 - `load() : Config` - loads an Akka configuration found inside current project's .config file.
 
-**NOTE**: Akkling uses `Akka.Serialization.Wire` serializer by default. If you want to combine it with classic Akka.NET actors, you should use that serializer on their side too (you should anyway).
+**NOTE**: Akkling uses `Akka.Serialization.Hyperion` serializer by default. If you want to combine it with classic Akka.NET actors, you should use that serializer on their side too (you should anyway).
