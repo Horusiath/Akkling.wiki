@@ -44,8 +44,8 @@ Since some of the functional behaviors are quite popular, you can find them insi
 Example:
 
 ```fsharp
-let blackhole = spawnAnonymous system Behaviors.ignore
-let echoRef = spawnAnonymous system Behaviors.echo
+let blackhole = spawnAnonymous system (props Behaviors.ignore)
+let echoRef = spawnAnonymous system (props Behaviors.echo)
 ```
 
 ### Props
