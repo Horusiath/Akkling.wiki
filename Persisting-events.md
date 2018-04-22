@@ -29,7 +29,7 @@ When event stream becomes longer, it may take some time to recover from all of t
 In order to save a snapshot you can use simply send `SaveSnapshot` message directly to the snapshot store:
 
 ```fsharp
-ctx.SnapshotStore <! SaveSnapshot(SnapshotMetadata(ctx.Pid, ctx.LastSequenceNr()), state)
+typed ctx.SnapshotStore <! SaveSnapshot(SnapshotMetadata(ctx.Pid, ctx.LastSequenceNr()), state)
 ```
 
 If you want to use snapshots during a recovery phase you may use following pattern:
@@ -40,7 +40,7 @@ spawnPersist system "pid" <| fun ctx ->
         actor { 
             let! msg = ctx.Receive()
             match msg with
-            | SnapshotOffer(Some(snapshot)) -> return! loop snapshot
+            | SnapshotOffer snapshot -> return! loop snapshot
             | _ -> ...
         }
     loop initialState
