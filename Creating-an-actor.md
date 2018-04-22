@@ -27,10 +27,10 @@ Example usage:
 
 ```fsharp
 let rec handleMessage state (context: Actor<'a>) = function
-    | "print" -> printf "%A" state |> ignored    // returned effect - stay the same
-    |  x -> become (handleMessage (x::state))    // returned effect - update the actor's state
+    | "print" -> printf "%A" state |> ignored           // returned effect - stay the same
+    |  x -> become (handleMessage (x::state) context)   // returned effect - update the actor's state
 
-let aref = spawn system "my-actor" (actorOf2 (handleMessage [])) // init actor state with empty list
+let aref = spawn system "my-actor" (props (actorOf2 (handleMessage []))) // init actor state with empty list
 ```
 
 ### Behaviors
