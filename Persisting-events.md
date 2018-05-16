@@ -8,7 +8,7 @@ In order to persist an event, you can utilize dedicated persistent effects:
 
 ### Handling actor phases
 
-Sometimes you might need to distinct, in which phase an actor is receiving an event i.e. you shouldn't use any logic other than updating state, once it's in recovery phase. For that you may use combination of eventsourced context properties and active patterns:
+Sometimes you might need to distinguish within which phase an actor is receiving an event, i.e. you shouldn't use any logic other than updating state, once it's in recovery phase. For that you may use combination of eventsourced context properties and active patterns:
 
 ```fsharp
 let! msg = ctx.Receive()
