@@ -8,7 +8,7 @@ Akkling provides a way to directly hookup to Akka.NET actor lifecycle through us
 Example:
 
 ```fsharp
-let ref = spawn system null <| fun ctx ->
+let ref = spawnAnonymous system (props <| fun ctx ->
     let resource = initDisposableResource()
     let rec loop () = actor {
         let! msg = ctx.Receive ()
@@ -21,7 +21,7 @@ let ref = spawn system null <| fun ctx ->
             | _ -> return Unhandled
         | other -> ...
     }
-    loop ()
+    loop ())
 ```
 
 See more examples [here](https://github.com/Horusiath/Akkling/blob/master/examples/lifecycle.fsx).
@@ -37,7 +37,7 @@ Monitored actors will automatically send a Terminated message to their watchers 
 In this case, when actor will die permanently, it will send `Terminated` message to all of it's watchers. Example:
 
 ```fsharp
-let watcher = spawn client null <| fun context ->    
+let watcher = spawnAnonymous client (props <| fun context ->    
     monitor context actorRef |> ignore
     let rec loop() = actor {
         let! msg = context.Receive()
@@ -45,5 +45,5 @@ let watcher = spawn client null <| fun context ->
         | Terminated(ref, existenceConfirmed, addressTerminated) -> return! loop()
         | _ -> return Unhandled        
     }
-    loop ()
+    loop ())
 ```
