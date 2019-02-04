@@ -1,6 +1,6 @@
 Unlike C# actors, which represent object oriented nature of the language, F# is able to define an actor's logic in more functional way. It's done by using `actor` computation expression. In most cases, an expression inside an actor is expected to be represented as self-invoking recursive function - using mutually recursive functions in this context is allowed and even desired, i.e. to create more advanced constructs like Finite State Machines.
 
-Each actor returning point should point to either recursive loop call or return an [Effect]().
+Each actor returning point should point to either recursive loop call or return an [Effect](https://github.com/Horusiath/Akkling/wiki/Effects).
 
 Example:
 
