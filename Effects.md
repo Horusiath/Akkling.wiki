@@ -10,7 +10,7 @@ Effects can be combined using `@` operator. In such case they will be applied in
 Example:
 
 ```fsharp
-let helloRef = spawn system "hello-actor" <| fun m ->
+let helloRef = spawn system "hello-actor" <| props(fun m ->
     let rec loop () = actor {
         let! msg = m.Receive ()
         match msg with
@@ -20,7 +20,7 @@ let helloRef = spawn system "hello-actor" <| fun m ->
             printfn "%s" x
             return! loop ()
     }
-    loop ()
+    loop ())
 ```
 
 ### Composing actor behaviors 
